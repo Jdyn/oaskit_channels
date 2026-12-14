@@ -1,0 +1,308 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Example",
+    "version": "1.0.0"
+  },
+  "components": {
+    "schemas": {
+      "ChannelError": {
+        "title": "ChannelError",
+        "additionalProperties": false,
+        "properties": {
+          "errors": {
+            "items": {
+              "properties": {
+                "message": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "enum": [
+              "invalid_payload",
+              "unknown_event"
+            ]
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "RoomAuthor": {
+        "title": "Author",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "RoomChannelInbound": {
+        "additionalProperties": false,
+        "properties": {
+          "leave": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/components/schemas/ChannelError"
+              }
+            },
+            "required": [
+              "error"
+            ],
+            "type": "object"
+          },
+          "new_msg": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/components/schemas/ChannelError"
+              },
+              "ok": {
+                "$ref": "#/components/schemas/RoomMessage"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/RoomNewMessage"
+              }
+            },
+            "required": [
+              "payload",
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          },
+          "phx_join": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ChannelError"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RoomRefused"
+                  }
+                ]
+              },
+              "ok": {
+                "$ref": "#/components/schemas/RoomRoom"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/RoomJoinRoom"
+              }
+            },
+            "required": [
+              "payload",
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          },
+          "ping": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/components/schemas/ChannelError"
+              },
+              "ok": {
+                "$ref": "#/components/schemas/RoomPong"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/RoomPing"
+              }
+            },
+            "required": [
+              "payload",
+              "ok",
+              "error"
+            ],
+            "type": "object"
+          },
+          "typing": {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/components/schemas/ChannelError"
+              }
+            },
+            "required": [
+              "error"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "phx_join",
+          "new_msg",
+          "ping",
+          "typing",
+          "leave"
+        ],
+        "type": "object"
+      },
+      "RoomChannelOutbound": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/RoomMessage"
+          },
+          "tick": {
+            "$ref": "#/components/schemas/RoomTick"
+          }
+        },
+        "required": [
+          "message",
+          "tick"
+        ],
+        "type": "object"
+      },
+      "RoomJoinRoom": {
+        "title": "JoinRoom",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "RoomMessage": {
+        "title": "Message",
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/RoomAuthor"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "author"
+        ],
+        "type": "object"
+      },
+      "RoomNewMessage": {
+        "title": "NewMessage",
+        "properties": {
+          "body": {
+            "maxLength": 280,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      },
+      "RoomPing": {
+        "title": "Ping",
+        "properties": {
+          "t": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "t"
+        ],
+        "type": "object"
+      },
+      "RoomPong": {
+        "title": "Pong",
+        "properties": {
+          "server_t": {
+            "type": "integer"
+          },
+          "t": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "t",
+          "server_t"
+        ],
+        "type": "object"
+      },
+      "RoomRefused": {
+        "title": "Refused",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "RoomRoom": {
+        "title": "Room",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "RoomTick": {
+        "title": "Tick",
+        "properties": {
+          "beat": {
+            "$ref": "#/components/schemas/RoomTickBeat"
+          }
+        },
+        "required": [
+          "beat"
+        ],
+        "type": "object"
+      },
+      "RoomTickBeat": {
+        "items": false,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "$ref": "#/components/schemas/RoomTickPhase"
+          }
+        ],
+        "type": "array"
+      },
+      "RoomTickPhase": {
+        "enum": [
+          "countdown",
+          "racing"
+        ],
+        "type": "string"
+      }
+    }
+  },
+  "paths": {}
+}
